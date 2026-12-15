@@ -1,48 +1,70 @@
 class Solution {
-    public List<List<String>> groupAnagrams(String[] strs) {
-        // P: group anagrams together given an array of strings
-        // return some sort of array of arrays with strings grouped together 
-        // based on if they share the same set of letters
-        // -- lower case English letters
-        // E: provided by problem
-        // D: HashMap of ArrayLists
-        // -- key: word with letters in sorted order
-        // -- value: ArrayList that contains words that have the same
-        // -- exact letters
-        // A: a general loop, loop throguh array of strings
-        // sort the word, without changing the original word ofc
-        // if sorted word exists:
-        // add word to the arrayList that it maps to
-        // else:
-        // create array list, and add
-        // og word to arraylist
-        // put that new sorted word
-        // to hashmap,  with arraylist as value
-        // then at the end, return an array of size, number of keys, 
-        // and each ArrayList as an object
+    /**
+    P:
+        - given an array of strings
+            - String[] called strs
+        - we want to return a List of List of String's
+            - where each member of the returned element
+            is a list of anagrams
+        - Contraints:
+            1 <= strs.length <= 10^4 -> input array has at least one member
+            0 <= strs[i].length <= 100 -> strings in the input array can be of 0 length all the way up to length 100
+            strs[i] -> lowercase English letters -> consists only of english lowercase letters
+    E:
+        - Example 1 makes sense, as does example's 2 and 3
+    D:
+        - perhaps a map of some sort
+            -> idea: if we sort a string, we can get some canonical representation
+            -> a group of anagrams are simply words that can be rearranged from 1 to another in the group
+            -> if we sort the letters, they must have the same spelling when sorted
+    A:
+        - init canonicalToGroup
+        - for str in strs:
+            canonicalLst = array.sort(strs.toCharArray())
+            canonicalStr = StringBuilder()
+            for char in canonicalList:
+                canonicalStr.add(char+"")
+            canonicalStr = canonicalStr.toString()
 
-        HashMap<String, ArrayList<String>> 
-            sortedListToWordsArray = new HashMap<>();
-        for(int i = 0; i < strs.length; i++){
-            char[] charArray = strs[i].toCharArray();
-            Arrays.sort(charArray);
-            String sortedString = new String(charArray);
-            if(sortedListToWordsArray.containsKey(sortedString)){
-                sortedListToWordsArray.get(sortedString).add(strs[i]);
+            if canonicalStr in canonicalToGroup
+                add str to canonicalToGroup[canonoicalStr]
+            else
+                put canonicalStr in canonicalToGroup with 
+                new Array and append str
+        - init List<List<String>> result, iterate through
+        all keys of canonicalToGroup map and add each list to the result
+    C:
+     */
+    public List<List<String>> groupAnagrams(String[] strs) {
+
+        Map<String, List<String>> canonToGroup = new HashMap<>();
+        List<List<String>> result = new ArrayList<>();
+        
+        for (String str: strs) {
+            char[] canonArr = str.toCharArray();
+            Arrays.sort(canonArr);
+
+            StringBuilder canonStrBuilder = new StringBuilder();
+            for (char c : canonArr) {
+                canonStrBuilder.append(c+"");
             }
-            else {
-                ArrayList<String> wordsArray = new ArrayList<>();
-                wordsArray.add(strs[i]);
-                sortedListToWordsArray.put(sortedString, wordsArray);
+
+            String canonString = canonStrBuilder.toString();
+            
+            if (canonToGroup.containsKey(canonString)) {
+                canonToGroup.get(canonString).add(str);
+            } else {
+                List<String> group = new ArrayList<>();
+                group.add(str);
+                canonToGroup.put(canonString, group);
             }
+            
         }
-        List<List<String>> groupedAnagrams = new ArrayList<>();
-        Object[] keyArray = sortedListToWordsArray.keySet().toArray();
-        for(int i = 0; i < keyArray.length; i++){
-            groupedAnagrams.add(
-                sortedListToWordsArray.get(keyArray[i])
-            );
+
+        for (String key : canonToGroup.keySet()) {
+            result.add(canonToGroup.get(key));
         }
-        return groupedAnagrams;
+
+        return result;
     }
 }
