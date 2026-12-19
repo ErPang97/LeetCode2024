@@ -1,1 +1,1 @@
-<h2>product-of-array-except-self Notes</h2><hr>[ Time taken: 27m 46s ]
+<h2>product-of-array-except-self Notes</h2><hr>[ Time taken: 26m 22s ]
