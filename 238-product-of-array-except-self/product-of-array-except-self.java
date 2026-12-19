@@ -78,7 +78,7 @@ class Solution {
 
         int after = 1;
         for (int i = nums.length - 1; i >= 0; i--) { 
-            // compute suffixes by reusing nums array
+            // compute suffixes by using an intermediate int
             if (i == nums.length - 1) {
                 result[i] = result[i] * after;
             }
