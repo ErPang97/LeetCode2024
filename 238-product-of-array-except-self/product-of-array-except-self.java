@@ -39,31 +39,53 @@ class Solution {
     C:
      */ 
     public int[] productExceptSelf(int[] nums) {
-        int[] prefix = new int[nums.length]; // for some index i, we're computing the values that appear before some
-                                             // nums[i]
-        int[] suffix = new int[nums.length]; // for some index i, we're computing the values that appear after some
-                                             // nums[i]
+        // int[] prefix = new int[nums.length]; // for some index i, we're computing the values that appear before some
+        //                                      // nums[i]
+        // int[] suffix = new int[nums.length]; // for some index i, we're computing the values that appear after some
+        //                                      // nums[i]
 
-        for (int i = 0; i < nums.length; i++) { // calculate prefix
-            if (i == 0) {
-                prefix[i] = 1; // of course no prefix for first number
-            } else {
-                prefix[i] = prefix[i - 1] * nums[i - 1]; // the val at prefix[i] is the previous prefix, times the val at nums[i - 1], as for this number, we want to include that number in the product
-            }
-        }
+        // for (int i = 0; i < nums.length; i++) { // calculate prefix
+        //     if (i == 0) {
+        //         prefix[i] = 1; // of course no prefix for first number
+        //     } else {
+        //         prefix[i] = prefix[i - 1] * nums[i - 1]; // the val at prefix[i] is the previous prefix, times the val at nums[i - 1], as for this number, we want to include that number in the product
+        //     }
+        // }
 
-        for (int i = nums.length - 1; i >= 0; i--) { // calculate suffix values
-            if (i == nums.length - 1) {
-                suffix[i] = 1; // of course no suffix for last number
-            } else {
-                suffix[i] = suffix[i + 1] * nums[i + 1]; // the val at suffix[i] is the previous suffix, times the val at nums[i + 1], as we want to include that number in the product
-            }
-        }
+        // for (int i = nums.length - 1; i >= 0; i--) { // calculate suffix values
+        //     if (i == nums.length - 1) {
+        //         suffix[i] = 1; // of course no suffix for last number
+        //     } else {
+        //         suffix[i] = suffix[i + 1] * nums[i + 1]; // the val at suffix[i] is the previous suffix, times the val at nums[i + 1], as we want to include that number in the product
+        //     }
+        // }
+        // int[] result = new int[nums.length];
+        // for (int i = 0; i < nums.length; i++) {
+        //     result[i] = prefix[i] * suffix[i];
+        // }
 
+        // Now if we want O(n) time, and O(1) space, we can do this without pre-computing prefix/suffixes
+        // and instead calculate that as we go.
 
         int[] result = new int[nums.length];
-        for (int i = 0; i < nums.length; i++) {
-            result[i] = prefix[i] * suffix[i];
+        for (int i = 0; i < nums.length; i++) { // compute prefixes as we go
+            if (i == 0) {
+                result[i] = 1;
+            } else {
+                result[i] = result[i - 1] * nums[i - 1]; 
+            }
+        }
+
+        int after = 1;
+        for (int i = nums.length - 1; i >= 0; i--) { 
+            // compute suffixes by reusing nums array
+            if (i == nums.length - 1) {
+                result[i] = result[i] * after;
+            }
+            else {
+                after = after * nums[i + 1];
+                result[i] = result[i] * after;
+            }
         }
 
         return result;
