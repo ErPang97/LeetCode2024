@@ -1,1 +1,1 @@
-<h2>valid-sudoku Notes</h2><hr>[ Time taken: 1hr 39m 54s ]
+<h2>valid-sudoku Notes</h2><hr>[ Time taken: 26m 51s ]
