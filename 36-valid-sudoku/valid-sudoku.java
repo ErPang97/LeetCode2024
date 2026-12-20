@@ -1,114 +1,93 @@
 class Solution {
+    /**
+    P:
+      - Given:
+        - a char[][] array called board representing a sudoku board
+            - each cell could be a 1-9 or '.' if no number there
+      - Want:
+        - a boolean checking for if the sudoku board is valid
+            - recall:  
+                - each row must contain digits 1-9 without repetition
+                - each col must contain digits 1-9 w/o rep
+                - each of the nine 3 by 3 boxes muset contain digits
+                1-9 without rep
+    E:
+        - the examples are pretty clear since sudoku is clear for me
+    D:
+        - immediate approach I'm thinking is using a map to keep track of all 
+        possible cells a given cell cannot overlap with (arc constraints)
+    A:
+    brute force approach
+        for i in row indices
+            for j in col indices
+                if board(i, j) == ".":
+                    skip this cell
+
+                // iterate first through those in same column
+                for k in row indices:
+                    if board(k, j) == board(i, j) and i != j
+                        return false
+
+                // iterate then for same row
+                for k in col indices:
+                    if board(i, k) == board(i, j) and k != j
+                        return false
+
+                // finally iterate for same box
+                i % 3 == 0 -> row indices are 0, 1, 2
+                i % 3 == 1 -> row indices are 3, 4, 5
+                i % 3 == 2 -> row indices are 6, 7, 8 
+                -- similar for j
+                    return false if (k, l) shares same char
+
+    - this could work but is cumbersome and slow. can we improve upon this?
+        - observation, there are 9 rows, 9 columns, and 9 3 by 3 boxes
+        - what if we used 3 lists of size 9, for the rows, the cols and the 3 by 3 boxes
+        - we can iterate through the cells once, and for each row, col, and box, 
+        check first if the number we're about to add, has appeared in the respective row, col
+        or box. if it hasn't, we're in the clear as we'll not visit this cell again. so add the number
+        to the respective 
+            - however, if it has return false
+    C:
+     */
     public boolean isValidSudoku(char[][] board) {
-        // P: determine if the given board is a valid
-        // in sudoku
-        // E: is given
-        // D: HashMap to keep track of counts
-        // A: 
-        // C:
-        for(int i = 0; i <= 8; i++){ // iterate through all possible rows/col
-            if (!validRow(i, board) || !validColumn(i, board)){
-                System.out.println("not valid in row or col");
-                return false;
-            } 
+        List<Set<Character>> numsSeenInRowI = new ArrayList<>();
+        List<Set<Character>> numsSeenInColJ = new ArrayList<>();
+        List<Set<Character>> numsSeenInBoxK = new ArrayList<>();
+
+        for (int i = 0; i < board.length; i++) {
+            numsSeenInRowI.add(new HashSet<>());
+            numsSeenInColJ.add(new HashSet<>());
+            numsSeenInBoxK.add(new HashSet<>());
         }
-        for(int i = 0; i <= 8; i+=3){
-            for(int j = 0; j <= 8; j+=3){
-                if(!validInNineByNine(i, j, board)){
-                    System.out.println("not valid in box");
+
+        for (int i = 0; i < board.length; i++) {
+            for (int j = 0; j < board.length; j++) {
+                char c = board[i][j];
+                if (c == '.') { // ignore empty spots
+                    continue;
+                }
+
+                int boardIndex = (i/3)*3 + (j/3);
+                if (numsSeenInRowI.get(i).contains(c)) {
                     return false;
                 }
-            }
-        }
-        return true;
-    }
+                numsSeenInRowI.get(i).add(c);
 
-    public boolean validRow(int row, char[][] board) {
-        HashMap<Character, Integer> counts = new HashMap<>();
-        for (int j = 0; j <= 8; j++){ // iterate through the row
-            char current = board[row][j];
-            int count = 0;
-            if(current != '.'){
-                if(counts.get(current) != null){
-                    count = counts.get(current);
-                    count++;
-                    counts.replace(current, count);
-                    if (count > 1) return false;
-                } else{
-                    counts.put(current, 1);
+                if (numsSeenInColJ.get(j).contains(c)) {
+                    return false;
                 }
-            }
-        }
-        return true;
-    }
+                numsSeenInColJ.get(j).add(c);
 
-    public boolean validColumn(int col, char[][] board){
-        HashMap<Character, Integer> counts = new HashMap<>();
-        for (int j = 0; j <= 8; j++){ // iterate through the column
-            char current = board[j][col];
-            int count = 0;
-            if(current != '.'){
-                if(counts.get(current) != null){
-                    count = counts.get(current);
-                    count++;
-                    counts.replace(current, count);
-                    if (count > 1) return false;
-                } else{
-                    counts.put(current, 1);
+
+                if (numsSeenInBoxK.get(boardIndex).contains(c)) {
+                    return false;
                 }
-            }
-        }
-        return true;
-    }
+                numsSeenInBoxK.get(boardIndex).add(c);
 
-
-    public boolean validInNineByNine(int row, int col, char[][] board) {
-
-        int[] leftOrTop = {0, 1, 2};
-        int[] middle = {3, 4, 5};
-        int[] rightOrBottom = {6,7,8};
-
-        int[] rowToIterate;
-        int[] colToIterate;
-
-        // determine what row to iterate on
-        if(0 <= row && row <= 2){
-            rowToIterate = leftOrTop;
-        } else if (3 <= row && row <= 5){
-            rowToIterate = middle;
-        } else {
-            rowToIterate = rightOrBottom;
-        }
-
-        // determine what col to iterate on
-        if(0 <= col && col <= 2){
-            colToIterate = leftOrTop;
-        } else if (3 <= col && col <= 5){
-            colToIterate = middle;
-        } else {
-            colToIterate = rightOrBottom;
-        }
-
-        HashMap<Character, Integer> counts = new HashMap<>();
-        int count = 0;
-        for (int i: rowToIterate){ // iterate through row
-            for(int j : colToIterate){ // iterate through column
-                char current = board[i][j];
-                count = 0;
-                if(current != '.'){
-                    if(counts.get(current) != null){
-                        count = counts.get(current);
-                        count++;
-                        counts.replace(current, count);
-                        if (count > 1) return false;
-                    } else{
-                        counts.put(current, 1);
-                    }
-                }
             }
         }
 
         return true;
     }
-
 }
