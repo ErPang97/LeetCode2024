@@ -1,1 +1,1 @@
-<h2>valid-parentheses Notes</h2><hr>[ Time taken: 15m 10s ]
+<h2>valid-parentheses Notes</h2><hr>[ Time taken: 11m 58s ]
