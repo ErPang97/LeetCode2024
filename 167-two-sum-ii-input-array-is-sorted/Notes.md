@@ -1,1 +1,1 @@
-<h2>two-sum-ii-input-array-is-sorted Notes</h2><hr>[ Time taken: 16m 21s ]
+<h2>two-sum-ii-input-array-is-sorted Notes</h2><hr>[ Time taken: 11m 53s ]
